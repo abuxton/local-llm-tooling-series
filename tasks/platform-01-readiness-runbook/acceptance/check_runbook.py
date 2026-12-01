@@ -36,7 +36,8 @@ def main(path):
     text = open(path, encoding="utf-8").read()
     failures = []
 
-    if "TODO" in text:
+    # HTML comments are template guidance, not runbook content.
+    if "TODO" in re.sub(r"<!--.*?-->", "", text, flags=re.DOTALL):
         failures.append("template: TODO placeholders remain")
 
     found = re.findall(r"^## (.+?)\s*$", text, flags=re.MULTILINE)
