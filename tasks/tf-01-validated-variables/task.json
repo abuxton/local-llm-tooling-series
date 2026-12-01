@@ -1,0 +1,11 @@
+{
+  "id": "tf-01-validated-variables",
+  "kind": "terraform",
+  "summary": "Add validated input variables and a labels output to the sandbox.",
+  "files": ["main.tf", "variables.tf", "outputs.tf"],
+  "read_only": ["versions.tf"],
+  "allowed_paths": ["main.tf", "variables.tf", "outputs.tf"],
+  "visible_check": "check-terraform.sh",
+  "acceptance": "terraform-test",
+  "timeout_seconds": 900
+}

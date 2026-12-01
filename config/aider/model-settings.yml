@@ -1,0 +1,8 @@
+# Declared edit format for the series models. "whole" returns complete files,
+# which suits the corpus's small files and avoids search/replace mismatches.
+- name: openai/series-coder:32gb
+  edit_format: whole
+  use_temperature: true
+- name: openai/series-coder:48gb
+  edit_format: whole
+  use_temperature: true
