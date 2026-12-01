@@ -15,12 +15,43 @@ series](https://github.com/abuxton/abuxton.github.io/issues/66).
 
 ## Quick start
 
+Run `make` on its own to list every task. The usual flow:
+
 ```sh
-make model-serve                          # pinned Ollama, loopback only, cloud disabled
-make model-deploy TIER=32gb               # verify, configure and smoke-test the model
-make corpus-run LABEL=my-run REPEAT=3     # run every task from a clean copy
-make corpus-summary LABEL=my-run
+make setup                           # check tools, install aider, start Ollama, deploy the model
+make module NAME=network             # scaffold modules/network from templates/module
+make agent DIR=modules/network       # interactive aider session against the local model
+make tf-check DIR=modules/network    # offline fmt + validate + terraform test
 ```
+
+To keep experiments off your branch, work in a worktree. `.venv`, `.tools` and `logs`
+are shared from the main checkout:
+
+```sh
+make worktree NAME=network           # .worktrees/network on branch work/network
+cd .worktrees/network && make module NAME=network && make agent DIR=modules/network
+make worktree-rm NAME=network        # from the main checkout; the branch is kept
+```
+
+Other commands:
+
+| Command | What it does |
+| --- | --- |
+| `make ask PROMPT="..." [FILE=main.tf]` | Sends one prompt, optionally with a file's contents attached |
+| `make chat` | Opens an interactive chat in the terminal |
+| `make agent-run DIR=modules/x PROMPT_FILE=prompt.md` | Runs aider without interaction, using a prompt file |
+| `make model-serve` | Runs the pinned Ollama in the foreground (loopback only, cloud disabled) |
+| `make model-up` / `model-down` / `model-status` / `model-logs` | Runs Ollama in the background, stops it, inspects it or tails its log |
+| `make model-deploy TIER=32gb` | Pulls the base model, checks its digest, builds `series-coder:TIER` and smoke-tests it |
+| `make corpus-run LABEL=my-run REPEAT=3` | Runs every corpus task from a clean copy |
+| `make corpus-summary LABEL=my-run` | Summarises the runs for a label |
+
+The model is `series-coder:$TIER`, built from
+[`config/ollama/Modelfile.$TIER`](config/ollama/) on the digest-pinned `qwen3-coder:30b`
+(see [local model deployment](docs/local-model-deployment.md)). To use a different
+tier, override it, e.g. `make agent TIER=48gb`. `make terraform` installs the pinned Terraform
+release into `.tools/` after checking its SHA-256 checksum. The Makefile uses that
+binary when it is present.
 
 ## Safety boundary
 
