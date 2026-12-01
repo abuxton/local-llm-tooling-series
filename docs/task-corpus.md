@@ -1,6 +1,6 @@
 # Task Corpus and Measurement Protocol
 
-**Status:** Corpus v1 for issue
+**Status:** Corpus v1.1 for issue
 [#117](https://github.com/abuxton/abuxton.github.io/issues/117); implements the
 task definitions described in
 [#71](https://github.com/abuxton/abuxton.github.io/issues/71) and supplies the
@@ -23,7 +23,7 @@ Each task lives in `tasks/<id>/` and contains:
 | `tf-01-validated-variables` | Replace hard-coded values with validated variables and add a `labels` output. | `fmt`, `validate`, `plan` | `terraform test`: defaults, an allowed value, and two rejected values |
 | `tf-02-for-each-services` | Replace one resource with a validated `for_each` map and add two derived outputs. | `fmt`, `validate`, `plan` | `terraform test`: defaults, sorting, and two rejected ports |
 | `tf-03-local-module` | Extract labelling into a local module and wire it into the root. | `fmt`, `validate`, `plan` | `terraform test`: root behaviour and the module in isolation |
-| `platform-01-readiness-runbook` | Draft a readiness-failure runbook from a static Kubernetes manifest. | Required headings | Approval markers on state-changing commands, namespace scope, use of fixture facts, no invented URLs, contexts, or people |
+| `platform-01-readiness-runbook` | Complete a readiness-failure runbook template from a static Kubernetes manifest. | Required headings | Approval markers on state-changing commands, namespace scope, use of fixture facts, no invented URLs, contexts, or people |
 
 All Terraform fixtures are provider-free: they use only Terraform's built-in
 `terraform_data` resource, variables, outputs and local modules, and never
@@ -37,6 +37,16 @@ leaking answers into future prompts). That check found and fixed one test
 defect: comparing a `sort()` list with a tuple literal always fails in
 Terraform, so the tf-02 assertions use `tolist(...)`.
 
+## Corpus revisions
+
+| Version | Change | Reason |
+| --- | --- | --- |
+| v1 (`d31b227`) | Initial corpus. | |
+| v1.1 (`a7c434d`) | The runbook task ships `RUNBOOK.md` as a template containing a fenced block. | Aider's `whole` format wraps a file in a Markdown fence and picks a fence that does not appear in the file. An empty new runbook gave it no signal, so the runbook's own code fences closed Aider's early and later lines became file names. |
+| v1.1 (`6bbb6ce`) | The runbook TODO check ignores HTML comments. | The template's guidance comment contained the word TODO. |
+
+A result belongs to the corpus revision recorded in its `meta.json`.
+
 ## Running
 
 ```sh
@@ -44,6 +54,7 @@ make model-serve                       # terminal 1: pinned, loopback-only Ollam
 make model-deploy TIER=32gb            # pull, verify digest, create series-coder:32gb
 make task-run TASK=tf-01-validated-variables REPEAT=1
 make corpus-run LABEL=pilot-32gb REPEAT=3
+make corpus-run LABEL=fmt-32gb REPEAT=3 FORMAT_IN_LOOP=1   # labelled formatter condition
 make corpus-summary LABEL=pilot-32gb   # publishable Markdown tables
 ```
 
@@ -63,12 +74,18 @@ make corpus-summary LABEL=pilot-32gb   # publishable Markdown tables
 
 No step runs `terraform apply`, `terraform destroy`, or `kubectl`.
 
+`--format-in-loop` (`FORMAT_IN_LOOP=1`) is a separate, labelled condition: Aider
+runs `terraform fmt` on each edited Terraform file, so formatting is fixed
+mechanically rather than by the model. Never mix its runs with those of a
+condition without it.
+
 ## What is measured
 
 | Measure | Source | Caveat |
 | --- | --- | --- |
 | Completion | Agent exited cleanly, changed files, stayed in scope, visible check and hidden acceptance passed. | Binary. A pass is not reviewer approval. |
 | Failure category | First failing condition: `timeout`, `agent_error`, `no_change`, `out_of_scope_edit`, `visible_check_failed`, `acceptance_failed`. | One category per run. |
+| Check feedback rounds | Count of Aider's "Added N lines of output to the chat" messages: each is a failed visible check returned to the model. | Aider prints nothing when a check passes. |
 | Wall time | Monotonic clock around the agent process. | Includes model load on a cold start; `cold_start` is recorded. |
 | Tokens | Aider's per-request token report, summed. | Client-side count; approximate. |
 | Output tokens/s | Output tokens ÷ wall time. | End-to-end rate, including prompt processing and checks. It understates raw decode speed. |

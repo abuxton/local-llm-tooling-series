@@ -41,6 +41,9 @@ def main():
           f"{env['model']['details'].get('quantization_level', '?')} |")
     print(f"| Agent | {env['agent']} |")
     print(f"| Terraform | {env['terraform']} |")
+    if any(r.get("acceptance_rescored_at_revision") for r in runs):
+        rev = next(r["acceptance_rescored_at_revision"] for r in runs if r.get("acceptance_rescored_at_revision"))
+        print(f"| Acceptance re-scored | at `{rev[:7]}` (checker fix; model output unchanged) |")
     print(f"| Repository revision | `{env['repository_revision'][:7]}`"
           f"{' (uncommitted changes)' if env['repository_dirty'] else ''} |")
 
@@ -67,14 +70,14 @@ def main():
 
     print("\n## Per-run record\n")
     print("| Run | Task | Rep | Cold | Wall (s) | Tokens in/out | Out tok/s "
-          "| Runner peak RSS (MB) | Min free mem | Model in GPU | Result |")
-    print("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+          "| Check feedback | Runner peak RSS (MB) | Min free mem | Model in GPU | Result |")
+    print("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     for r in runs:
         res, tok = r["resources"], r["tokens"]
         print(f"| `{r['run_id'][:16]}` | {r['task']} | {r['repetition']} "
               f"| {'yes' if r['cold_start'] else 'no'} | {r['wall_seconds']:.0f} "
               f"| {tok['sent']}/{tok['received']} | {tok['received_per_second']} "
-              f"| {res['runner_peak_rss_mb']} | {res['system_min_free_pct']}% "
+              f"| {r.get('check_feedback_rounds', '?')} | {res['runner_peak_rss_mb']} | {res['system_min_free_pct']}% "
               f"| {res['model_in_gpu_pct']}% "
               f"| {'pass' if r['result']['completed'] else r['result']['failure']} |")
 
