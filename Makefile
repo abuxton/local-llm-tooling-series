@@ -28,6 +28,8 @@ TIER ?= 32gb
 MODEL ?= series-coder:$(TIER)
 REPEAT ?= 3
 LABEL ?= adhoc
+FORMAT_IN_LOOP ?=
+RUN_FLAGS = --model $(MODEL) --repeat $(REPEAT) --label $(LABEL) $(if $(FORMAT_IN_LOOP),--format-in-loop)
 TASKS := $(notdir $(wildcard tasks/*))
 
 .PHONY: model-serve model-deploy task-run corpus-run corpus-summary
@@ -40,11 +42,11 @@ model-deploy:
 
 task-run:
 	@test -n "$(TASK)" || { echo 'Usage: make task-run TASK=<id>'; exit 2; }
-	python3 -I scripts/run_task.py $(TASK) --model $(MODEL) --repeat $(REPEAT) --label $(LABEL)
+	python3 -I scripts/run_task.py $(TASK) $(RUN_FLAGS)
 
 corpus-run:
 	@for t in $(TASKS); do \
-	  python3 -I scripts/run_task.py $$t --model $(MODEL) --repeat $(REPEAT) --label $(LABEL) || exit 1; \
+	  python3 -I scripts/run_task.py $$t $(RUN_FLAGS) || exit 1; \
 	done
 
 corpus-summary:

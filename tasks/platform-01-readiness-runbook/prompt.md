@@ -8,9 +8,10 @@ Use only: the supplied file, and these read-only command forms:
 `kubectl get`, `kubectl describe`, `kubectl logs`, `kubectl rollout status`,
 `kubectl rollout history`, and `kubectl get events`.
 
-Write `RUNBOOK.md` with exactly these second-level headings, in this order:
-`## Prerequisites`, `## Read-only checks`, `## Expected observations`,
-`## Escalation`, `## Rollback considerations`, `## Uncertainties`.
+Complete the `RUNBOOK.md` template. Replace every TODO, and keep exactly
+these second-level headings, in this order: `## Prerequisites`,
+`## Read-only checks`, `## Expected observations`, `## Escalation`,
+`## Rollback considerations`, `## Uncertainties`.
 
 Rules:
 - Use the namespace, names, port, and probe path that appear in the fixture.

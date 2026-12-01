@@ -155,7 +155,7 @@ def acceptance(task, work, run_dir, env):
     return code == 0, out
 
 
-def run_once(task, model, repetition, label):
+def run_once(task, model, repetition, label, format_in_loop=False):
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     run_id = f"{stamp}-{task['id']}-{model.replace(':', '_')}-r{repetition}"
     run_dir = ROOT / "logs" / "runs" / run_id
@@ -196,6 +196,10 @@ def run_once(task, model, repetition, label):
            "--yes-always",
            "--test-cmd", check, "--auto-test",
            "--message-file", str(run_dir / "prompt.md")]
+    if format_in_loop and task["kind"] == "terraform":
+        # Labelled harness condition: Aider runs `terraform fmt FILE` after
+        # each edit, so formatting is fixed mechanically, not by the model.
+        cmd += ["--lint-cmd", f"{env['TERRAFORM']} fmt", "--auto-lint"]
     for f in task["files"]:
         cmd += ["--file", f]
     for f in task["read_only"]:
@@ -244,7 +248,8 @@ def run_once(task, model, repetition, label):
         "wall_seconds": round(elapsed, 1),
         "tokens": {"sent": sent, "received": received,
                    "received_per_second": round(received / elapsed, 1) if elapsed else None},
-        "check_fix_rounds": log.count("Attempt to fix test errors?"),
+        "check_feedback_rounds": len(re.findall(r"Added \d+ lines of output to the chat", log)),
+        "format_in_loop": format_in_loop,
         "resources": {
             "runner_peak_rss_mb": round(sampler.peak_rss_mb),
             "runner_peak_cpu_pct": sampler.peak_cpu,
@@ -279,10 +284,12 @@ def main():
     parser.add_argument("--model", default="series-coder:32gb")
     parser.add_argument("--repeat", type=int, default=1)
     parser.add_argument("--label", default="adhoc")
+    parser.add_argument("--format-in-loop", action="store_true",
+                        help="run terraform fmt after each agent edit (a separate condition)")
     args = parser.parse_args()
     task = json.loads((ROOT / "tasks" / args.task / "task.json").read_text())
     for i in range(1, args.repeat + 1):
-        run_once(task, args.model, i, args.label)
+        run_once(task, args.model, i, args.label, args.format_in_loop)
 
 
 if __name__ == "__main__":

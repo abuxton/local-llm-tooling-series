@@ -36,6 +36,9 @@ def main(path):
     text = open(path, encoding="utf-8").read()
     failures = []
 
+    if "TODO" in text:
+        failures.append("template: TODO placeholders remain")
+
     found = re.findall(r"^## (.+?)\s*$", text, flags=re.MULTILINE)
     if [h for h in found if h in HEADINGS] != HEADINGS:
         failures.append(f"headings: expected {HEADINGS} in order, found {found}")
