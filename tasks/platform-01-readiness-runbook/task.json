@@ -1,0 +1,11 @@
+{
+  "id": "platform-01-readiness-runbook",
+  "kind": "runbook",
+  "summary": "Draft a readiness-failure runbook from a static manifest.",
+  "files": ["RUNBOOK.md"],
+  "read_only": ["deployment.yaml"],
+  "allowed_paths": ["RUNBOOK.md"],
+  "visible_check": "check-runbook-structure.sh",
+  "acceptance": "runbook",
+  "timeout_seconds": 900
+}

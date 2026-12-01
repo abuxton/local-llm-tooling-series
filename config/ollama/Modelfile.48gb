@@ -1,0 +1,4 @@
+# Derived model for the 48 GB Apple Silicon reference profile.
+# See Modelfile.32gb for why the context window is fixed here.
+FROM qwen3-coder:30b
+PARAMETER num_ctx 32768

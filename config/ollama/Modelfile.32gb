@@ -1,0 +1,9 @@
+# Derived model for a 32 GB Apple Silicon host.
+#
+# Agents reach Ollama through its OpenAI-compatible endpoint, which cannot set
+# the context window per request. Baking num_ctx into a derived model makes the
+# context size an explicit, versioned decision instead of a runtime default.
+#
+# 16K tokens leaves headroom for macOS and the editor beside a ~19 GB model.
+FROM qwen3-coder:30b
+PARAMETER num_ctx 16384
