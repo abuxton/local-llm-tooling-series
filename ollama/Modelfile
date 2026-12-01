@@ -1,0 +1,12 @@
+# series-coder: the local model used by this series.
+# Build with `make llm-model` (runs: ollama create series-coder:32gb -f ollama/Modelfile).
+# Base: Qwen3-Coder 30B-A3B MoE, Q4_K_M (~18 GB) — fits a 32 GB Apple Silicon host with headroom.
+# Review the base model licence before pulling. Weights are never committed.
+FROM qwen3-coder:30b
+
+# 16k context keeps memory bounded; raise if you have headroom (see `make llm-status`).
+PARAMETER num_ctx 16384
+PARAMETER temperature 0.7
+PARAMETER top_k 20
+PARAMETER top_p 0.8
+PARAMETER repeat_penalty 1.05
