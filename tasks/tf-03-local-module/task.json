@@ -1,0 +1,11 @@
+{
+  "id": "tf-03-local-module",
+  "kind": "terraform",
+  "summary": "Extract labelling into a local module and call it from the root.",
+  "files": ["main.tf", "outputs.tf", "modules/label/main.tf", "modules/label/variables.tf", "modules/label/outputs.tf"],
+  "read_only": ["versions.tf"],
+  "allowed_paths": ["main.tf", "outputs.tf", "modules/label/main.tf", "modules/label/variables.tf", "modules/label/outputs.tf"],
+  "visible_check": "check-terraform.sh",
+  "acceptance": "terraform-test",
+  "timeout_seconds": 900
+}

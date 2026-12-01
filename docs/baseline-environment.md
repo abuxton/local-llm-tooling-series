@@ -2,6 +2,10 @@
 
 **Status:** Baseline configuration for issue
 [#70](https://github.com/abuxton/abuxton.github.io/issues/70).  
+**Superseded in part:** The model and runtime pins below are replaced by
+[local-model-deployment.md](local-model-deployment.md) (issue
+[#117](https://github.com/abuxton/abuxton.github.io/issues/117)). The safe
+Terraform sandbox and the data boundary still apply.  
 **Purpose:** Provide a public, repeatable local-first environment for the
 series. It is not a production deployment path or a privacy guarantee.
 

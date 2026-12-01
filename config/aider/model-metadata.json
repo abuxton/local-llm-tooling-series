@@ -1,0 +1,20 @@
+{
+  "openai/series-coder:32gb": {
+    "max_input_tokens": 16384,
+    "max_output_tokens": 8192,
+    "max_tokens": 16384,
+    "input_cost_per_token": 0,
+    "output_cost_per_token": 0,
+    "litellm_provider": "openai",
+    "mode": "chat"
+  },
+  "openai/series-coder:48gb": {
+    "max_input_tokens": 32768,
+    "max_output_tokens": 8192,
+    "max_tokens": 32768,
+    "input_cost_per_token": 0,
+    "output_cost_per_token": 0,
+    "litellm_provider": "openai",
+    "mode": "chat"
+  }
+}
